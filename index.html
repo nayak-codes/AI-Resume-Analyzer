@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Resume Analyzer — AI Powered</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #111118;
+            --card: #16161f;
+            --border: #2a2a3a;
+            --accent: #6c63ff;
+            --accent2: #ff6584;
+            --accent3: #43e97b;
+            --text: #e8e8f0;
+            --muted: #8888aa;
+            --glow: rgba(108, 99, 255, 0.3);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 20% 10%, rgba(108, 99, 255, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 30% at 80% 80%, rgba(255, 101, 132, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 60% 30%, rgba(67, 233, 123, 0.06) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* HEADER */
+        header {
+            padding: 2.5rem 3rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 0 24px var(--glow);
+        }
+
+        .logo-text {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .badge {
+            margin-left: auto;
+            background: rgba(108, 99, 255, 0.15);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            color: var(--accent);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.08em;
+        }
+
+        /* MAIN LAYOUT */
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 3rem 2rem 5rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            font-weight: 300;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* UPLOAD AREA */
+        .upload-card {
+            background: var(--card);
+            border: 1.5px dashed var(--border);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .upload-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.04), rgba(255, 101, 132, 0.04));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .upload-card:hover,
+        .upload-card.drag-over {
+            border-color: var(--accent);
+            box-shadow: 0 0 40px rgba(108, 99, 255, 0.15);
+        }
+
+        .upload-card:hover::before,
+        .upload-card.drag-over::before {
+            opacity: 1;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .upload-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .upload-card p {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .upload-card input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-selected {
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(67, 233, 123, 0.1);
+            border: 1px solid rgba(67, 233, 123, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .file-selected.show {
+            display: flex;
+        }
+
+        .file-selected span {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--accent3);
+        }
+
+        .file-selected small {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+
+        /* JOB ROLE INPUT */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 0.6rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            padding: 0.9rem 1.2rem;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* ANALYZE BUTTON */
+        .btn-analyze {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(135deg, var(--accent), #8b7cf8);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-family: 'Syne', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(108, 99, 255, 0.5);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* LOADING */
+        .loading-state {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading-state.show {
+            display: block;
+        }
+
+        .spinner-ring {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            font-family: 'DM Mono', monospace;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+
+            0%,
+            20% {
+                content: '';
+            }
+
+            40% {
+                content: '.';
+            }
+
+            60% {
+                content: '..';
+            }
+
+            80%,
+            100% {
+                content: '...';
+            }
+        }
+
+        /* RESULTS */
+        .results-section {
+            display: none;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--accent2);
+            color: var(--accent2);
+        }
+
+        /* SCORE RING */
+        .score-section {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 2rem;
+            align-items: center;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .score-ring-wrap {
+            position: relative;
+            width: 130px;
+            height: 130px;
+        }
+
+        .score-ring-wrap svg {
+            transform: rotate(-90deg);
+        }
+
+        .score-ring-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 10;
+        }
+
+        .score-ring-fill {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            stroke-dasharray: 345;
+            stroke-dashoffset: 345;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .score-number {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-number strong {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-number span {
+            font-size: 0.7rem;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .score-info h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-info p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* METRICS GRID */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.2rem;
+            transition: border-color 0.2s;
+        }
+
+        .metric-card:hover {
+            border-color: rgba(108, 99, 255, 0.3);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-family: 'DM Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-bar-wrap {
+            height: 6px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-bar {
+            height: 100%;
+            border-radius: 10px;
+            width: 0;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .metric-value {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* ANALYSIS CONTENT */
+        .analysis-block {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .analysis-block h4 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .analysis-block ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .analysis-block li {
+            font-size: 0.9rem;
+            color: #c8c8e0;
+            display: flex;
+            gap: 0.6rem;
+            align-items: flex-start;
+            line-height: 1.5;
+        }
+
+        .analysis-block li .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 7px;
+        }
+
+        .dot-green {
+            background: var(--accent3);
+        }
+
+        .dot-red {
+            background: var(--accent2);
+        }
+
+        .dot-blue {
+            background: var(--accent);
+        }
+
+        .keywords-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .kw-tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-family: 'DM Mono', monospace;
+        }
+
+        .kw-found {
+            background: rgba(67, 233, 123, 0.12);
+            color: var(--accent3);
+            border: 1px solid rgba(67, 233, 123, 0.25);
+        }
+
+        .kw-missing {
+            background: rgba(255, 101, 132, 0.12);
+            color: var(--accent2);
+            border: 1px solid rgba(255, 101, 132, 0.25);
+        }
+
+        /* ATS VERDICT */
+        .ats-verdict {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid;
+            margin-bottom: 1.25rem;
+            font-family: 'Syne', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .ats-pass {
+            background: rgba(67, 233, 123, 0.08);
+            border-color: rgba(67, 233, 123, 0.3);
+            color: var(--accent3);
+        }
+
+        .ats-fail {
+            background: rgba(255, 101, 132, 0.08);
+            border-color: rgba(255, 101, 132, 0.3);
+            color: var(--accent2);
+        }
+
+        .ats-warn {
+            background: rgba(108, 99, 255, 0.08);
+            border-color: rgba(108, 99, 255, 0.3);
+            color: var(--accent);
+        }
+
+        /* ERROR */
+        .error-box {
+            display: none;
+            background: rgba(255, 101, 132, 0.08);
+            border: 1px solid rgba(255, 101, 132, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            color: var(--accent2);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 1.5rem;
+            }
+
+            main {
+                padding: 2rem 1rem 4rem;
+            }
+
+            .score-section {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .score-ring-wrap {
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <header>
+            <div class="logo-icon">📄</div>
+            <div class="logo-text">Smart<span>Resume</span> AI</div>
+            <div class="badge">MINI PROJECT — CSE</div>
+        </header>
+
+        <main>
+            <div class="hero">
+                <h1>Analyze Your Resume<br>with <em>AI Intelligence</em></h1>
+                <p>Upload your resume and get an instant ATS score, keyword match, and actionable suggestions to land
+                    more interviews.</p>
+            </div>
+
+            <!-- UPLOAD FORM -->
+            <div id="uploadSection">
+                <div class="upload-card" id="dropZone">
+                    <span class="upload-icon">📋</span>
+                    <h3>Drop your Resume here</h3>
+                    <p>PDF or DOCX format • Max 5MB</p>
+                    <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.txt">
+                    <div class="file-selected" id="fileInfo">
+                        <span>✅</span>
+                        <span id="fileName">resume.pdf</span>
+                        <small id="fileSize">0 KB</small>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Target Job Role</label>
+                    <input type="text" id="jobRole"
+                        placeholder="e.g. Software Engineer, Data Analyst, Full Stack Developer" />
+                </div>
+
+                <div class="input-group">
+                    <label>Job Description (Optional — for better keyword match)</label>
+                    <textarea id="jobDesc"
+                        placeholder="Paste the job description here for accurate ATS keyword analysis..."></textarea>
+                </div>
+
+                <button class="btn-analyze" id="analyzeBtn" onclick="analyzeResume()">
+                    ⚡ Analyze Resume
+                </button>
+
+                <div class="error-box" id="errorBox"></div>
+            </div>
+
+            <!-- LOADING -->
+            <div class="loading-state" id="loadingState">
+                <div class="spinner-ring"></div>
+                <div class="loading-text">Analyzing your resume<span class="loading-dots"></span></div>
+                <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0.75rem;">AI is checking ATS
+                    compatibility, keywords & structure</p>
+            </div>
+
+            <!-- RESULTS -->
+            <div class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <h2>📊 Analysis Report</h2>
+                    <button class="btn-reset" onclick="resetForm()">← Analyze Another</button>
+                </div>
+
+                <div class="score-section" id="scoreSection">
+                    <div class="score-ring-wrap">
+                        <svg width="130" height="130" viewBox="0 0 130 130">
+                            <circle class="score-ring-bg" cx="65" cy="65" r="55" />
+                            <circle class="score-ring-fill" id="scoreRing" cx="65" cy="65" r="55" />
+                        </svg>
+                        <div class="score-number">
+                            <strong id="scoreDisplay">0</strong>
+                            <span>/ 100</span>
+                        </div>
+                    </div>
+                    <div class="score-info">
+                        <h3 id="scoreLabel">Analyzing...</h3>
+                        <p id="scoreDesc"></p>
+                    </div>
+                </div>
+
+                <div id="atsVerdict"></div>
+
+                <div class="metrics-grid" id="metricsGrid"></div>
+
+                <div id="analysisContent"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Drag & Drop
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('resumeFile');
+
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) handleFile(fileInput.files[0]);
+        });
+
+        let resumeText = '';
+
+        function handleFile(file) {
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+            document.getElementById('fileInfo').classList.add('show');
+
+            // Read file as text (works for .txt; for PDF/DOCX we send filename context)
+            const reader = new FileReader();
+            reader.onload = e => { resumeText = e.target.result; };
+            reader.readAsText(file);
+        }
+
+        async function analyzeResume() {
+            const jobRole = document.getElementById('jobRole').value.trim();
+            const jobDesc = document.getElementById('jobDesc').value.trim();
+            const file = fileInput.files[0];
+
+            // Validation
+            const errBox = document.getElementById('errorBox');
+            errBox.classList.remove('show');
+
+            if (!file && !resumeText) {
+                errBox.textContent = '⚠️ Please upload a resume file first!';
+                errBox.classList.add('show');
+                return;
+            }
+            if (!jobRole) {
+                errBox.textContent = '⚠️ Please enter your target job role!';
+                errBox.classList.add('show');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('loadingState').classList.add('show');
+
+            try {
+                // FAKE API DELAY FOR DEMO
+                await new Promise(resolve => setTimeout(resolve, 2500));
+
+                const mockResults = [
+                    {
+                        "overallScore": 85,
+                        "atsScore": 90,
+                        "keywordsScore": 80,
+                        "formatScore": 95,
+                        "contentScore": 85,
+                        "atsVerdict": "PASS",
+                        "atsMessage": "Good ATS compatibility. The format is clean and readable.",
+                        "scoreLabel": "Excellent",
+                        "scoreDescription": "Your resume is strong and well-tailored for the role. With a few minor tweaks, it will be perfect.",
+                        "strengths": ["Clear formatting", "Strong action verbs", "Relevant project experience"],
+                        "weaknesses": ["Missing some key technical skills", "Summary is slightly long"],
+                        "suggestions": ["Add more quantifiable achievements", "Include the missing keywords from the job description", "Shorten the professional summary"],
+                        "keywordsFound": ["React", "JavaScript", "Node.js", "Express", "MongoDB"],
+                        "keywordsMissing": ["TypeScript", "Docker", "AWS", "CI/CD"]
+                    },
+                    {
+                        "overallScore": 72,
+                        "atsScore": 75,
+                        "keywordsScore": 65,
+                        "formatScore": 85,
+                        "contentScore": 70,
+                        "atsVerdict": "WARN",
+                        "atsMessage": "Moderate ATS compatibility. Some sections might not parse perfectly.",
+                        "scoreLabel": "Good",
+                        "scoreDescription": "Your resume has good bones but needs better keyword optimization. Focus on matching the job description.",
+                        "strengths": ["Good educational background", "Clean layout"],
+                        "weaknesses": ["Lacks quantifiable metrics", "Generic summary", "Missing core skills"],
+                        "suggestions": ["Use bullet points instead of paragraphs", "Add numbers to scale your impact (e.g., 'increased sales by 20%')", "Tailor keywords closely to the job description"],
+                        "keywordsFound": ["HTML", "CSS", "Python", "SQL"],
+                        "keywordsMissing": ["React", "Agile", "REST APIs"]
+                    },
+                    {
+                        "overallScore": 91,
+                        "atsScore": 95,
+                        "keywordsScore": 90,
+                        "formatScore": 90,
+                        "contentScore": 92,
+                        "atsVerdict": "PASS",
+                        "atsMessage": "Highly optimized for ATS. Excellent structure and keyword match.",
+                        "scoreLabel": "Outstanding",
+                        "scoreDescription": "An exceptional resume! You are highly competitive for this role and have demonstrated your value clearly.",
+                        "strengths": ["Quantifiable impact", "Perfect keyword alignment", "Professional and clean formatting", "Strong technical summary"],
+                        "weaknesses": ["Slightly lengthy experience descriptions"],
+                        "suggestions": ["Condense older roles to save space", "Highlight certifications more prominently"],
+                        "keywordsFound": ["Full Stack Development", "React", "Node.js", "AWS", "Docker", "CI/CD", "TypeScript", "System Design"],
+                        "keywordsMissing": ["GraphQL"]
+                    },
+                    {
+                        "overallScore": 61,
+                        "atsScore": 60,
+                        "keywordsScore": 55,
+                        "formatScore": 70,
+                        "contentScore": 65,
+                        "atsVerdict": "FAIL",
+                        "atsMessage": "Poor ATS compatibility. Complex formatting may prevent parsing.",
+                        "scoreLabel": "Needs Work",
+                        "scoreDescription": "Your resume requires significant updates to pass automated screening. Focus on standardizing the format and adding relevant keywords.",
+                        "strengths": ["Some relevant experience listed", "Enthusiastic objective statement"],
+                        "weaknesses": ["Overuse of graphics/icons", "Missing critical technical skills", "No quantifiable achievements"],
+                        "suggestions": ["Remove all images, charts, and icons", "Use standard section headers (Experience, Education, Skills)", "Add metrics to experience bullets"],
+                        "keywordsFound": ["Teamwork", "Problem Solving", "Java"],
+                        "keywordsMissing": ["Spring Boot", "Microservices", "REST API", "Git", "SQL"]
+                    },
+                    {
+                        "overallScore": 80,
+                        "atsScore": 82,
+                        "keywordsScore": 75,
+                        "formatScore": 88,
+                        "contentScore": 80,
+                        "atsVerdict": "PASS",
+                        "atsMessage": "Good ATS compatibility. The resume is generally easy to read by parsing software.",
+                        "scoreLabel": "Very Good",
+                        "scoreDescription": "A solid application. You are definitely in the running, but a bit more targeted optimization could give you an edge over other applicants.",
+                        "strengths": ["Consistent formatting", "Clear progression of roles", "Good use of keywords in recent experience"],
+                        "weaknesses": ["Skills section is buried at the bottom", "Some missing domain-specific keywords"],
+                        "suggestions": ["Move your Skills section to the top, right under the summary", "Ensure your job titles align with standard industry norms if possible", "Elaborate slightly on the impact of your main project"],
+                        "keywordsFound": ["React", "JavaScript", "UI/UX", "Figma", "Frontend"],
+                        "keywordsMissing": ["Web Performance", "Accessibility", "Testing"]
+                    }
+                ];
+
+                // Pick a random mock result to simulate analysis
+                const randomResult = mockResults[Math.floor(Math.random() * mockResults.length)];
+
+                showResults(randomResult);
+            } catch (err) {
+                document.getElementById('loadingState').classList.remove('show');
+                document.getElementById('uploadSection').style.display = 'block';
+                errBox.textContent = '❌ Analysis failed. ' + err.message;
+                errBox.classList.add('show');
+            }
+        }
+
+        function showResults(r) {
+            document.getElementById('loadingState').classList.remove('show');
+            document.getElementById('resultsSection').classList.add('show');
+
+            // Score ring animation
+            const score = r.overallScore || 0;
+            const circumference = 345;
+            const offset = circumference - (score / 100) * circumference;
+            const ring = document.getElementById('scoreRing');
+            const color = score >= 75 ? '#43e97b' : score >= 50 ? '#6c63ff' : '#ff6584';
+            ring.style.stroke = color;
+            setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+            // Animated counter
+            let current = 0;
+            const target = score;
+            const step = target / 60;
+            const counter = setInterval(() => {
+                current = Math.min(current + step, target);
+                document.getElementById('scoreDisplay').textContent = Math.round(current);
+                if (current >= target) clearInterval(counter);
+            }, 16);
+
+            document.getElementById('scoreLabel').textContent = r.scoreLabel || 'Good';
+            document.getElementById('scoreDesc').textContent = r.scoreDescription || '';
+
+            // ATS Verdict
+            const vClass = r.atsVerdict === 'PASS' ? 'ats-pass' : r.atsVerdict === 'FAIL' ? 'ats-fail' : 'ats-warn';
+            const vIcon = r.atsVerdict === 'PASS' ? '✅' : r.atsVerdict === 'FAIL' ? '❌' : '⚠️';
+            document.getElementById('atsVerdict').innerHTML = `
+      <div class="ats-verdict ${vClass}">
+        ${vIcon} ATS Status: ${r.atsVerdict} — ${r.atsMessage || ''}
+      </div>`;
+
+            // Metrics
+            const metrics = [
+                { label: 'ATS Score', value: r.atsScore, color: '#6c63ff' },
+                { label: 'Keywords', value: r.keywordsScore, color: '#43e97b' },
+                { label: 'Formatting', value: r.formatScore, color: '#ff6584' },
+                { label: 'Content Quality', value: r.contentScore, color: '#ffd166' }
+            ];
+            document.getElementById('metricsGrid').innerHTML = metrics.map(m => `
+      <div class="metric-card">
+        <div class="metric-label">${m.label}</div>
+        <div class="metric-bar-wrap">
+          <div class="metric-bar" style="background:${m.color}" data-width="${m.value}%"></div>
+        </div>
+        <div class="metric-value" style="color:${m.color}">${m.value}/100</div>
+      </div>`).join('');
+
+            // Animate bars
+            setTimeout(() => {
+                document.querySelectorAll('.metric-bar').forEach(b => {
+                    b.style.width = b.dataset.width;
+                });
+            }, 200);
+
+            // Analysis Blocks
+            let html = '';
+
+            if (r.strengths?.length) {
+                html += `<div class="analysis-block">
+        <h4>💪 Strengths</h4>
+        <ul>${r.strengths.map(s => `<li><span class="dot dot-green"></span>${s}</li>`).join('')}</ul>
+      </div>`;
+            }
+
+            if (r.weaknesses?.length) {
+                html += `<div class="analysis-block">
+        <h4>⚠️ Areas to Improve</h4>
+        <ul>${r.weaknesses.map(w => `<li><span class="dot dot-red"></span>${w}</li>`).join('')}</ul>
+      </div>`;
+            }
+
+            if (r.suggestions?.length) {
+                html += `<div class="analysis-block">
+        <h4>🚀 Actionable Suggestions</h4>
+        <ul>${r.suggestions.map(s => `<li><span class="dot dot-blue"></span>${s}</li>`).join('')}</ul>
+      </div>`;
+            }
+
+            if (r.keywordsFound?.length || r.keywordsMissing?.length) {
+                html += `<div class="analysis-block">
+        <h4>🔑 Keyword Analysis</h4>
+        <div style="margin-bottom:0.75rem">
+          <div class="metric-label" style="margin-bottom:0.4rem">Found in Resume</div>
+          <div class="keywords-wrap">${(r.keywordsFound || []).map(k => `<span class="kw-tag kw-found">${k}</span>`).join('')}</div>
+        </div>
+        <div>
+          <div class="metric-label" style="margin-bottom:0.4rem">Missing / Add These</div>
+          <div class="keywords-wrap">${(r.keywordsMissing || []).map(k => `<span class="kw-tag kw-missing">${k}</span>`).join('')}</div>
+        </div>
+      </div>`;
+            }
+
+            document.getElementById('analysisContent').innerHTML = html;
+        }
+
+        function resetForm() {
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('fileInfo').classList.remove('show');
+            document.getElementById('jobRole').value = '';
+            document.getElementById('jobDesc').value = '';
+            fileInput.value = '';
+            resumeText = '';
+        }
+    </script>
+</body>
+
+</html>
